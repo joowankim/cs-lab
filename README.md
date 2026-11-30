@@ -34,7 +34,7 @@
 | 5 | [MySQL 인덱스와 실행 계획](experiments/05-mysql-indexes-explain/README.md) | 완료 (2026-11-14) |
 | 6 | [조인과 SQL](experiments/06-mysql-joins/README.md) | 완료 (2026-11-18) |
 | 7 | [스키마 설계와 정규화](experiments/07-schema-normalization/README.md) | 완료 (2026-11-23) |
-| 8 | 프로세스와 CPU | 예정 |
+| 8 | [프로세스와 CPU](experiments/08-process-cpu/README.md) | 완료 (2026-11-30) |
 | 9 | 메모리 | 예정 |
 | 10 | 자료구조 효율 직접 재기 | 예정 |
 | 11 | 실패에 강한 호출: 멱등성·재시도·서킷브레이커·fallback | 예정 |

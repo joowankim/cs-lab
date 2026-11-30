@@ -1,0 +1,12 @@
+run=0 cond=pair-same
+run=0 cond=pair-two
+run=0 cond=self
+run=1 cond=self
+run=1 cond=pair-same
+run=1 cond=pair-two
+run=2 cond=pair-two
+run=2 cond=self
+run=2 cond=pair-same
+run=3 cond=pair-two
+run=3 cond=self
+run=3 cond=pair-same

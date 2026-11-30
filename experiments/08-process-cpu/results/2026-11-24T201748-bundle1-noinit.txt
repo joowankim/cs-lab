@@ -1,0 +1,8 @@
+7012831940c9750de9442a83d95f6521c4341a5163d9cb973dea58b224c8ed31
+parent=7 exits
+child=13 ppid_before=7
+child=13 ppid_after=1
+  PID  PPID STAT CMD
+    1     0 Ss   sleep infinity
+   13     1 Z    [python] <defunct>
+   14     0 Rs   ps -eo pid,ppid,stat,cmd

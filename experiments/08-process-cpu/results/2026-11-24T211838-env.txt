@@ -1,0 +1,22 @@
+measured_at: 2026-11-24 21:18:38 KST (+0900)
+--- git rev-parse HEAD
+91903749ce821a3fbe5318acf12f7a1cb753f992
+--- git status --short
+?? ./
+--- cpu
+Apple M2 Pro
+hw.perflevel0.physicalcpu: 8
+hw.perflevel1.physicalcpu: 4
+--- sw_vers
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+--- docker server
+28.2.2
+--- container uname -r / python -V / nproc
+6.10.14-linuxkit
+Python 3.14.10
+12
+--- power
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=36241507)	80%; AC attached; not charging present: true

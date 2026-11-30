@@ -1,0 +1,38 @@
+run=0 buf=1048576
+run=0 buf=16
+run=0 buf=256
+run=0 buf=1
+run=0 buf=4096
+run=0 buf=65536
+run=1 buf=256
+run=1 buf=1
+run=1 buf=16
+run=1 buf=65536
+run=1 buf=4096
+run=1 buf=1048576
+run=2 buf=256
+run=2 buf=1048576
+run=2 buf=4096
+run=2 buf=1
+run=2 buf=16
+run=2 buf=65536
+run=3 buf=1048576
+run=3 buf=256
+run=3 buf=1
+run=3 buf=4096
+run=3 buf=16
+run=3 buf=65536
+== strace -c buf=1 (1MB) ==
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 52.00    5.275014           5   1048577           write
+ 48.00    4.868379           4   1048635           read
+------ ----------- ----------- --------- --------- ----------------
+100.00   10.143393           4   2097212           total
+== strace -c buf=65536 (1MB) ==
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 92.66    0.000164           2        75           read
+  7.34    0.000013           0        17           write
+------ ----------- ----------- --------- --------- ----------------
+100.00    0.000177           1        92           total

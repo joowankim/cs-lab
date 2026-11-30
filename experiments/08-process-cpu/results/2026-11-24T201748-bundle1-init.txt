@@ -1,0 +1,30 @@
+== 1 zombie ==
+parent=8 child=10
+  PID  PPID STAT CMD
+    8     7 S    python zombie.py
+   10     8 Z    [python] <defunct>
+reaped child=10 exitcode=3
+== 2 orphan ==
+parent=12 exits
+child=13 ppid_before=12
+-- 0.5s after parent exit
+  PID  PPID STAT CMD
+   13     1 S    python orphan.py
+child=13 ppid_after=1
+-- after child exit
+  PID  PPID STAT CMD
+== 3 exec ==
+before exec pid=22
+after exec pid=22
+  PID  PPID STAT CMD
+   22     7 S    sh -c echo "after exec pid=$$"; ps -o pid,ppid,stat,cmd -p $$
+== 4 states S R T Z ==
+  PID  PPID STAT CMD
+   24     7 S    sleep 60
+   25     7 R    python -c while True: pass
+   26     7 T    sh /lab/python/run_bundle1.sh
+   27     7 S    python -c import os,time; os.fork()==0 and os._exit(0); time.sleep(60)
+   29    27 Z    [python] <defunct>
+== 5 PID 1 ==
+  PID  PPID STAT CMD
+    1     0 Ss   /sbin/docker-init -- sh /lab/python/run_bundle1.sh
