@@ -137,6 +137,13 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
     </ul>
     <p class="note">화면은 설명용 모형(<code>model.js</code>)으로 움직인다. 단계는 이벤트의 순서이고 시간 길이가 아니다. 장면 1의 표와 이상·되살리기 결과는 실험 SQL과 같고, 장면 2의 고친 행 수 규칙과 계획 모양, 장면 3의 락은 원자료와 같다. 실측값은 "실험에서 잰 값" 칸에만 있고, 모두 <a href="https://github.com/joowankim/cs-lab/blob/main/experiments/07-schema-normalization/README.md">실험 README</a>의 결과에서 옮겼다. 화면을 만든 방법과 점검 결과는 <a href="https://github.com/joowankim/cs-lab/blob/main/docs/07-schema-normalization/README.md">화면 README</a>에 적었다.</p>
   </section>
+  <section aria-labelledby="exp08">
+    <h2 id="exp08">08 프로세스와 CPU</h2>
+    <ul class="screens">
+      <li><a href="08-process-cpu/index.html"><b>CPU 관계도</b><span class="desc">장면 넷(프로세스 일생, 왕복과 상태 전이, 스케줄링 방식, CFS와 선점)을 작은 표로 한 단계씩 따라간다. fork·exec·wait와 좀비·고아의 PID·PPID·STAT, 파이프 왕복에서 대기로 가고 깨어나는 프로세스와 시스템 콜·스위칭 수, FCFS·SJF·RR의 대기 시간, 대기 중에 늘지 않는 vruntime과 선점을 보이고, 코드와 모든 단계를 한눈에 보는 띠를 둔다.</span></a></li>
+    </ul>
+    <p class="note">화면은 설명용 모형(<code>model.js</code>)으로 움직인다. 장면 1의 PID·PPID·STAT은 묶음 ①의 <code>ps</code> 출력과 같고, 장면 3의 결과는 <code>sched_sim.py</code> 원자료와 같다. 장면 4는 실험에서 돌리지 않은 모형이다. 실측값은 "실험에서 잰 값" 칸에만 있고, 모두 <a href="https://github.com/joowankim/cs-lab/blob/main/experiments/08-process-cpu/README.md">실험 README</a>의 결과에서 옮겼다. 화면을 만든 방법과 점검 결과는 <a href="https://github.com/joowankim/cs-lab/blob/main/docs/08-process-cpu/README.md">화면 README</a>에 적었다.</p>
+  </section>
 </main>
 </body>
 </html>
