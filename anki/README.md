@@ -15,3 +15,4 @@
 | 05 MySQL 인덱스와 실행 계획 | [복습 카드](05-mysql-indexes-explain.md) | [실험 README](../experiments/05-mysql-indexes-explain/README.md) |
 | 06 MySQL 조인과 SQL | [복습 카드](06-mysql-joins.md) | [실험 README](../experiments/06-mysql-joins/README.md) |
 | 07 스키마 설계와 정규화 | [복습 카드](07-schema-normalization.md) | [실험 README](../experiments/07-schema-normalization/README.md) |
+| 08 프로세스와 CPU | [복습 카드](08-process-cpu.md) | [실험 README](../experiments/08-process-cpu/README.md) |
