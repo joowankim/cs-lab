@@ -1,0 +1,7 @@
+# 하나 더(변형 문제 2): 시작 스크립트 마지막 줄을 exec로 바꿈
+ARG BASE=python:3.13-slim
+FROM ${BASE}
+WORKDIR /app
+COPY python/app.py /app/
+COPY docker/start-exec.sh /app/start.sh
+ENTRYPOINT ["./start.sh"]

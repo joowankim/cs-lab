@@ -1,0 +1,9 @@
+build script
+run 0 script inflight=1
+run 0 script inflight=0
+run 1 script inflight=0
+run 1 script inflight=1
+run 2 script inflight=0
+run 2 script inflight=1
+run 3 script inflight=0
+run 3 script inflight=1

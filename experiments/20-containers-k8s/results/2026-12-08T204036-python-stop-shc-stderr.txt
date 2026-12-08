@@ -1,0 +1,9 @@
+build shc
+run 0 shc inflight=0
+run 0 shc inflight=1
+run 1 shc inflight=1
+run 1 shc inflight=0
+run 2 shc inflight=1
+run 2 shc inflight=0
+run 3 shc inflight=0
+run 3 shc inflight=1

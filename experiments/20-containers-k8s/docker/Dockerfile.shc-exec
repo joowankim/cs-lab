@@ -1,0 +1,6 @@
+# 하나 더(변형 문제 4): sh -c 안에서 exec로 python에 PID 1을 넘김
+ARG BASE=python:3.13-slim
+FROM ${BASE}
+COPY python/app.py /app/app.py
+WORKDIR /app
+CMD ["sh", "-c", "exec python app.py"]

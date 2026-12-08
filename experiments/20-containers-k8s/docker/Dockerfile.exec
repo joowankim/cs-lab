@@ -1,0 +1,6 @@
+# 묶음 ①: CMD exec 형식 (shell 형식과 마지막 줄만 다르다)
+ARG BASE=python:3.13-slim
+FROM ${BASE}
+COPY python/app.py /app/app.py
+WORKDIR /app
+CMD ["python", "app.py"]

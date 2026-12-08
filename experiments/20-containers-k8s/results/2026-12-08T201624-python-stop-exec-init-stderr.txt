@@ -1,0 +1,9 @@
+build exec
+run 0 exec-init inflight=0
+run 0 exec-init inflight=1
+run 1 exec-init inflight=0
+run 1 exec-init inflight=1
+run 2 exec-init inflight=1
+run 2 exec-init inflight=0
+run 3 exec-init inflight=1
+run 3 exec-init inflight=0

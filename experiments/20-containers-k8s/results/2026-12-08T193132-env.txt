@@ -1,0 +1,10 @@
+measured_at: 2026-12-08T19:31:32+09:00 (Asia/Seoul)
+host: 에이전트 클라우드 컨테이너(리눅스), 맥 아님
+commit: 22dd590 (미커밋 변경 있음: 실험 20 첫 판)
+cpu: 4 cores,  Intel(R) Xeon(R) Processor @ 2.30GHz
+kernel: 6.18.44-fc-v1362
+os: Ubuntu 24.04.5 LTS
+docker: 29.9.3
+base image: BASE=mirror.gcr.io/library/python:3.13-slim (Docker Hub 429 때문에 미러), Python 3.13.18, /bin/sh -> /usr/bin/dash dash	0.5.12-12 
+host python: Python 3.13.18
+power: 해당 없음(클라우드)

@@ -1,0 +1,6 @@
+# 하나 더(변형 문제): exec 형식 ENTRYPOINT로 시작 스크립트를 띄움
+ARG BASE=python:3.13-slim
+FROM ${BASE}
+WORKDIR /app
+COPY python/app.py docker/start.sh /app/
+ENTRYPOINT ["./start.sh"]

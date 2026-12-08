@@ -1,0 +1,6 @@
+# 묶음 ①: CMD shell 형식
+ARG BASE=python:3.13-slim
+FROM ${BASE}
+COPY python/app.py /app/app.py
+WORKDIR /app
+CMD python app.py

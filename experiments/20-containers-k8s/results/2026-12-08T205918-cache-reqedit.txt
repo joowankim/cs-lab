@@ -1,0 +1,2 @@
+good first wall_s=9.60 [3/5] COPY requirements.txt /app/ [4/5] RUN echo "설치 흉내: requirements.txt [5/5] COPY . /app 
+good reqedit wall_s=8.50 CACHED [3/5] COPY requirements.txt /app/ [4/5] RUN echo "설치 흉내: requirements.txt [5/5] COPY . /app 

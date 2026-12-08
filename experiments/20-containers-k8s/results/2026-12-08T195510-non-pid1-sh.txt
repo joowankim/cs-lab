@@ -1,0 +1,26 @@
+== 보내기 전 (PID PPID STAT COMMAND, 호스트 쪽 번호) ==
+PID                 PPID                STAT                COMMAND
+560                 536                 Ss                  sleep 300
+597                 536                 Ss                  sh -c sleep 100; echo done
+603                 597                 S                   sleep 100
+PID 1(sleep 300)의 호스트 번호: 560, PID 1 아닌 sh의 호스트 번호: 597
+== PID 1 아닌 sh가 잡는 시그널 ==
+SigIgn:	0000000000000000
+SigCgt:	0000000000010002
+== 10:55:12.099 SIGTERM을 PID 1 아닌 sh에 보냄 ==
+-- 보낸 뒤 약 0.2초 더
+PID                 PPID                STAT                COMMAND
+560                 536                 Ss                  sleep 300
+603                 560                 S                   sleep 100
+-- 보낸 뒤 약 1초 더
+PID                 PPID                STAT                COMMAND
+560                 536                 Ss                  sleep 300
+603                 560                 S                   sleep 100
+
+== 견줄 것: PID 1인 sh (e20-app:shell) ==
+PID                 PPID                STAT                COMMAND
+799                 775                 Ss                  /bin/sh -c python app.py
+813                 799                 S                   python app.py
+== PID 1인 sh가 잡는 시그널 ==
+SigIgn:	0000000000000000
+SigCgt:	0000000000010002
