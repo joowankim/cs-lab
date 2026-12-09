@@ -1,0 +1,12 @@
+# 활성 상태 검사(liveness probe), 맥 kind 클러스터 e20, k8s/live.yaml (period 2s, failureThreshold 3), 앱 python/readyapp.py
+B=web-live-78bcd4b96b-dptj4 (10.244.0.10), touch /tmp/down 20:38:20 KST
+t=0~30s   ready=true Running restarts=0 | endpointslice 주소 3개(.10 .11 .12) 그대로
+t=45s     ready=true Running restarts=1 | 3개
+t=60s     ready=true Running restarts=1 | 3개
+60초 뒤: /tmp/down 없음(No such file or directory), 파드 이름 그대로, RESTARTS 1 (24s ago)
+Events(B):
+  Warning Unhealthy 54s (x3 over 58s) Liveness probe failed: HTTP probe failed with statuscode: 503
+  Normal  Killing   54s  Container app failed liveness probe, will be restarted
+  Normal  Pulled/Created/Started 24s (x2 over 60s)
+  → Killing(20:38:26쯤)에서 다시 Started(20:38:56쯤)까지 약 30초: readyapp.py는 SIGTERM 처리 함수가 없는 PID 1이라 SIGTERM이 무시되고 terminationGracePeriodSeconds(기본 30초) 뒤 SIGKILL로 끝난 것으로 보임(추측, 종료 코드는 안 찍음)
+logs --previous: 출력 없음(앱이 아무것도 찍지 않음)

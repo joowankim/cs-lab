@@ -1,0 +1,10 @@
+# 종료 신호와 유예 시간(terminationGracePeriodSeconds, 기본 30초), 맥 kind 클러스터 e20
+== liveness로 재시작된 web-live 파드의 이전 종료 상태
+exitCode 137, reason Error, startedAt 11:38:20Z, finishedAt 11:38:56Z  (Killing ~11:38:26 → 30초 뒤 SIGKILL)
+== stubborn(python/ignoreterm.py: SIGTERM 처리 함수가 "무시"만 찍음, k8s/ignoreterm.yaml)
+kubectl delete pod stubborn: 20:43:06 → 20:43:37, real 31.0초
+상태: t=0 Running, t=5~29 Terminating, t=31 0/1 Error
+로그: 11:43:05 시작 / 11:43:06 SIGTERM 받음, 무시
+== web 파드(python/readyapp.py: 처리 함수 없음, exec 형식으로 PID 1)
+kubectl delete pod: real 31.1초
+kubectl delete pod --grace-period=5: real 5.9초

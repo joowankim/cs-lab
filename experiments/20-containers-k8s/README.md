@@ -2,22 +2,24 @@
 
 컨테이너가 끝날 때 시그널이 어디로 가는지, 이미지 레이어 캐시가 언제 깨지는지를 직접 재고, 쿠버네티스에서 자주 보는 실패(메모리 초과 종료, CPU 제한, 준비 상태 검사, 시그널 무시)를 작은 클러스터에서 재현한다.
 
-**상태: 진행 중.** 2026-12-08에 묶음 ①의 시그널을 마치고 레이어 캐시를 시작했다. 다음에 이어 갈 곳은 [맨 아래](#다음에-이어-갈-곳).
+**상태: 묶음 ①② 끝남(2026-12-09).** 7개 항목(시그널, 레이어 캐시, 맥 커널, 메모리 제한, CPU 제한, 준비·활성 상태 검사, 종료 유예 시간)을 모두 쟀다.
 
 ## 다룰 범위
 
 | 묶음 | 볼 것 | 상태 |
 |---|---|---|
 | ① 컨테이너 | `docker stop`과 PID 1(shell 형식·exec 형식·`--init`·시작 스크립트·`exec`) | 끝남 |
-| ① 컨테이너 | 이미지 레이어 캐시(줄 순서와 캐시가 깨지는 곳) | 진행 중 |
-| ① 컨테이너 | 맥의 Docker가 리눅스 VM 위에서 돈다는 것 확인(`docker run alpine uname -r`) | 예정 |
-| ② 쿠버네티스 | kind 클러스터에서 메모리 제한 초과 종료(OOMKilled), CPU 제한과 스로틀링, 준비 상태 검사(readiness probe)와 Endpoints, SIGTERM을 무시하는 앱 | 예정 |
+| ① 컨테이너 | 이미지 레이어 캐시(줄 순서와 캐시가 깨지는 곳) | 끝남 |
+| ① 컨테이너 | 맥의 Docker가 리눅스 VM 위에서 돈다는 것 확인(`docker run alpine uname -r`) | 끝남 |
+| ② 쿠버네티스 | kind 클러스터에서 메모리 제한 초과 종료(OOMKilled), CPU 제한과 스로틀링, 준비 상태 검사(readiness probe)와 Endpoints, 활성 상태 검사(liveness probe), 종료 유예 시간과 SIGTERM을 무시하는 앱 | 끝남 |
 
 2026-12-08 사람이 ①②부터 하기로 골랐다. SIGTERM 처리 코드(`python/app.py`)는 에이전트가 준비했다(사람이 "준비해 줘"를 고름).
 
 ## 환경
 
 클라우드 컨테이너(4코어 Xeon, 리눅스 커널 6.18.44, Ubuntu 24.04), Docker 29.9.3. 기반 이미지는 Docker Hub 요청 제한 때문에 `mirror.gcr.io/library/python:3.13-slim`(Python 3.13.18, `/bin/sh`는 dash 0.5.12). 자세한 값은 `results/*-env.txt`.
+
+쿠버네티스 항목은 사람의 맥에서 kind v0.33.0 클러스터(노드 v1.37.0, Docker Desktop의 리눅스 VM 커널 6.10.14-linuxkit, arm64)로 쟀다. 클라우드 컨테이너에서는 kind의 kubelet이 `oom_score_adj`와 rlimit을 쓰지 못해 컨트롤 플레인이 뜨지 않았다. 그래서 메모리·CPU 제한은 같은 커널 기능(cgroup)을 쓰는 `docker run --memory`, `--cpus`로 클라우드에서 쟀다.
 
 ## 코드
 
@@ -27,7 +29,12 @@
 - `python/signal_trace.py`: `docker kill --signal TERM`만 보내고 6초 동안 0.5초마다 프로세스 목록과 로그를 찍는다.
 - `python/non_pid1_sh.sh`: PID 1이 아닌 sh와 PID 1인 sh가 SIGTERM에 어떻게 다른지 본다.
 - `docker/Dockerfile.<변형>`: shell, exec, script(`start.sh`를 ENTRYPOINT로), script-exec(`start.sh` 끝을 `exec python app.py`로), shc(`CMD ["sh","-c","python app.py"]`), shc-exec(`CMD ["sh","-c","exec python app.py"]`). 변형 이름 끝의 `-init`은 `docker run --init`.
-- `cache/`: 레이어 캐시. `Dockerfile.bad`(소스 전체를 먼저 복사)와 `Dockerfile.good`(패키지 목록을 먼저 복사해 설치), `cache_bench.sh bad|good`. 이 환경은 빌드 중 PyPI에 닿지 못해 `pip install` 자리에 8초 기다리는 단계를 넣었다.
+- `cache/`: 레이어 캐시. `Dockerfile.bad`(소스 전체를 먼저 복사)와 `Dockerfile.good`(패키지 목록을 먼저 복사해 설치), `cache_bench.sh bad|good`. 이 환경은 빌드 중 PyPI에 닿지 못해 `pip install` 자리에 8초 기다리는 단계를 넣었다. `Dockerfile.four`는 ㉠ `COPY requirements.txt` ㉡ 설치 ㉢ `COPY .` ㉣ `RUN python -m compileall` 네 줄.
+- `python/memhog.py`: 1초에 10MiB씩 메모리를 잡는다.
+- `python/cpuwork.py`: 850만 번 도는 계산, 벽시계 시간(wall_s)과 CPU 시간(cpu_s)을 찍는다.
+- `python/readyapp.py`: `GET /ready`는 `/tmp/down` 파일이 있으면 503. SIGTERM 처리 함수가 없다.
+- `python/ignoreterm.py`: SIGTERM 처리 함수가 "SIGTERM 받음, 무시"만 찍고 끝나지 않는다.
+- `k8s/ready.yaml`(Deployment `web` 3개 + readiness probe, period 2초, failureThreshold 1, Service `web`), `k8s/live.yaml`(`web-live`, liveness probe, failureThreshold 3), `k8s/ignoreterm.yaml`(Pod `stubborn`). 앱 코드는 ConfigMap으로 넣는다.
 
 ## 측정 결과
 
@@ -55,6 +62,46 @@
 
 빌드 캐시는 줄마다 명령과 입력(COPY는 복사하는 파일 내용)이 지난번과 같은지 보고, 한 줄이 새로 만들어지면 그 아래 줄은 모두 새로 만든다.
 
+`Dockerfile.four`에서 README.md만 고치면 ㉢㉣만 다시 만들고 ㉠㉡은 CACHED: 처음 10.82초 → 0.76초(`results/2026-12-09T195029-cache-readme.txt`).
+
+### 맥의 Docker는 리눅스 VM 위에서 돈다 (`results/2026-12-09T195700-mac-kernel.txt`)
+
+맥 `uname -a`는 Darwin 25.6.0(arm64), 같은 맥에서 `docker run --rm alpine uname -a`는 Linux 6.10.14-linuxkit(aarch64). 컨테이너는 호스트 커널을 함께 쓰므로, 맥에서는 Docker Desktop이 띄운 리눅스 가상 머신의 커널을 쓴다.
+
+### 메모리 제한 (`results/2026-12-09T201550-docker-memhog.txt`)
+
+`--memory 64m`에 1초에 10MiB씩 잡으면 60MiB를 찍은 뒤 커널의 cgroup OOM 킬러가 SIGKILL로 끝낸다(종료 코드 137, `OOMKilled=true`, dmesg "Memory cgroup out of memory: Killed process … (python)"). `--restart always`면 다시 떠서 45초 동안 6번 재시작했다. 쿠버네티스에서는 같은 일이 OOMKilled와 CrashLoopBackOff(재시작 간격이 10초부터 두 배씩, 최대 5분, 문서 기준·재지 않음)로 보인다.
+
+### CPU 제한 (`results/2026-12-09T201859-docker-cpu.txt`)
+
+| `--cpus` | 벽시계 시간 | CPU 시간 |
+|---|---|---|
+| 없음 | 0.74~1.10초 | 0.74~1.10초 |
+| 1 | 0.83~1.43초 | 0.82~1.43초 |
+| 0.5 | 1.57~2.07초 | 0.80~1.04초 |
+| 0.2 | 4.26~5.92초 | 0.86~1.20초 |
+
+일의 양(CPU 시간)은 그대로이고 기다린 시간만 늘었다. CFS 대역폭 제어(CFS bandwidth control)가 주기(period) 100ms마다 할당량(quota) 20ms만 쓰게 하고, 다 쓰면 CPU가 놀고 있어도 다음 주기까지 멈춘다(스로틀링, throttling). 죽지는 않는다.
+
+### 준비 상태 검사와 활성 상태 검사 (맥 kind, `203339-k8s-readiness.txt`, `203820-k8s-liveness.txt`)
+
+| 파드 B에 `touch /tmp/down`(`/ready`가 503) | readiness probe | liveness probe |
+|---|---|---|
+| 몇 초 뒤 | 4초 안에 READY false | 6초쯤 Killing(3번 실패) |
+| 서비스 엔드포인트 | B가 빠짐(30번 중 0번 받음) | 그대로 |
+| 재시작 | 없음(RESTARTS 0) | 같은 파드 이름으로 컨테이너만 재시작(RESTARTS 1), `/tmp/down`은 사라짐 |
+| 되돌리면 | 6초 안에 다시 엔드포인트에 들어감 | 해당 없음 |
+
+### 종료 유예 시간 (맥 kind, `results/2026-12-09T204306-k8s-termination.txt`)
+
+| 앱 | `kubectl delete pod` 걸린 시간 | 로그 |
+|---|---|---|
+| readyapp(처리 함수 없음, exec 형식으로 PID 1) | 31.1초 | 없음 |
+| stubborn(처리 함수가 "무시"만 찍음) | 31.0초 | `SIGTERM 받음, 무시` |
+| readyapp, `--grace-period=5` | 5.9초 | 없음 |
+
+liveness로 재시작된 컨테이너의 이전 종료 상태도 exitCode 137, Killing에서 끝날 때까지 30초였다. kubelet이 SIGTERM을 보내고 `terminationGracePeriodSeconds`(기본 30초)를 기다린 뒤 SIGKILL을 보낸다. 처리 함수가 없는 PID 1은 커널이 SIGTERM을 전하지 않으므로 묶음 ①의 `docker stop`(10초)과 같은 일이 30초로 일어난다. 컨테이너 프로세스의 부모는 컨테이너 밖의 containerd-shim이고, PID 이름공간 안에서만 번호가 1로 보인다.
+
 ## 시작 전·진행 중 기록 (사람의 답)
 
 사람이 고른 답과 쓴 말은 원문 그대로 적는다. 판정은 에이전트가 측정으로 확인했다.
@@ -72,9 +119,15 @@
 | `CMD ["sh","-c","exec python app.py"]` | "1초 안, 0, 로그 있음" | 맞음 |
 | 소스 먼저 복사한 Dockerfile에서 app.py만 고치면 설치 줄은 | "캐시로 건너뜀" | 틀림(다시 실행) |
 | 패키지 목록 먼저 복사한 Dockerfile에서 requirements.txt를 고치면 설치 줄은 | "캐시로 건너뜀" | 틀림(다시 실행) |
+| bad 순서에서 app.py만 고쳤는데 설치 줄이 다시 실행된 이유(12-09) | "`/app` 디렉토리의 컨텐츠가 바뀌면서 `COPY . /app` 레이어가 갱신되었고, 그 위에 쌓이는 레이어는 그 갱신된 레이어에 맞춰 갱신되어야 하기 때문에 `RUN pip install -r requirements.txt` 레이어도 새로 빌드되어야만 했어." | 맞음(전날 설명을 본 뒤) |
+| ㉠~㉣ 중 README.md만 고치면 다시 만드는 줄 | "㉢㉣" | 맞음 |
+| 맥에서 `docker run --rm alpine uname -r` | "맥과 다른 리눅스 버전" | 맞음 |
+| 64MiB 상한에 1초에 10MiB씩 잡으면 | "OOM이 발생하고 끝날거라 생각해." | 반쯤(누가 끝내는지, 다시 뜨는지 빠짐) |
+| 상한 없이 약 1초 걸리는 계산을 `--cpus 0.2`로 | "cpu를 1 미만으로도 설정할 수 있구나. 1미만으로 설정하면 cpu의 연산 성능이 그만큼 비례해서 줄어드는건가? 그러면 약 5초가 될텐데. 그렇게 될 수가 있나? 여전히 cpu는 하나의 프로세스가 계속 쓸 수 있으니까 그냥 약 1초로 비슷할거 같기도 하고." | 반쯤(5초는 맞음, 이유는 속도가 줄어서가 아니라 주기마다 멈춤) |
+| 파드 3개 중 B의 readiness probe만 실패하면 | "지워지고 새 파드가 뜸" | 틀림(살아 있고 엔드포인트에서만 빠짐) |
+| 같은 상황을 liveness probe로 | "살아 있고 요청만 안 감" | 틀림(컨테이너 재시작) |
+| python이 PID 1인데 끝나는 데 30초를 꽉 채운 이유 | "30초가 걸렸다는건 kubelet이 보낸 SIGTERM을 PID 1이 전달받지 못하다가 kubelet이 SIGKILL을 보내서 꺼졌다고 생각해. 그렇다면 kubelet이 보낸 SIGTERM을 PID 1이 전달받지 못한 이유는 뭘까? 그걸 모르겠어. …" | 반쯤(SIGKILL은 맞음, 이유는 처리 함수 없는 PID 1) |
 
-## 다음에 이어 갈 곳
+## 남은 것
 
-1. 레이어 캐시 규칙을 떠올려 답하기부터 다시 한다(2026-12-08에 두 번 연속 "명령 글자가 같으면 캐시"로 답함).
-2. 맥에서 `docker run --rm alpine uname -r`로 Docker가 리눅스 VM 위에서 도는지 확인한다.
-3. 묶음 ②: 맥에서 kind 클러스터로 OOMKilled(메모리 제한 64Mi), CPU 제한 0.2, readiness probe, SIGTERM을 무시하는 앱.
+- 묶음 ③ 이후(정해 두지 않음). CrashLoopBackOff의 재시작 간격은 문서 값만 적었고 재지 않았다.
