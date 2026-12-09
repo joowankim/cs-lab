@@ -15,6 +15,7 @@ spec:
       containers:
       - name: app
         image: python:3.13-slim
+        imagePullPolicy: IfNotPresent   # kind 노드에 넣어 둔 이미지를 쓴다
         command: ["python", "-u", "/code/readyapp.py"]
         ports: [{ containerPort: 8000 }]
         readinessProbe:
