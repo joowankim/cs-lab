@@ -1,0 +1,36 @@
+# 활성 상태 검사(liveness probe) 변형: ready.yaml과 같고 readinessProbe 자리에 livenessProbe(3번 연속 실패 시 재시작).
+# kubectl create configmap readyapp --from-file=python/readyapp.py 를 먼저 한다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: web-live }
+  template:
+    metadata:
+      labels: { app: web-live }
+    spec:
+      containers:
+      - name: app
+        image: python:3.13-slim
+        imagePullPolicy: IfNotPresent   # kind 노드에 넣어 둔 이미지를 쓴다
+        command: ["python", "-u", "/code/readyapp.py"]
+        ports: [{ containerPort: 8000 }]
+        livenessProbe:
+          httpGet: { path: /ready, port: 8000 }
+          periodSeconds: 2
+          failureThreshold: 3
+        volumeMounts: [{ name: code, mountPath: /code }]
+      volumes:
+      - name: code
+        configMap: { name: readyapp }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-live
+spec:
+  selector: { app: web-live }
+  ports: [{ port: 80, targetPort: 8000 }]
