@@ -1,0 +1,2 @@
+four first wall_s=10.82 [3/6] COPY requirements.txt /app/ [4/6] RUN echo "설치 흉내: requirement [5/6] COPY . /app [6/6] RUN python -m compileall /ap 
+four readme wall_s=0.76 CACHED [3/6] COPY requirements.txt /app/ CACHED [4/6] RUN echo "설치 흉내: requirement CACHED [5/6] COPY . /app [6/6] RUN python -m compileall /ap 

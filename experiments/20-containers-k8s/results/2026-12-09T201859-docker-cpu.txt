@@ -1,0 +1,13 @@
+# python/cpuwork.py (850만 번), 조건마다 3번
+cpus=none run=1 wall_s=1.00 cpu_s=1.00 exit=0 
+cpus=none run=2 wall_s=0.74 cpu_s=0.74 exit=0 
+cpus=none run=3 wall_s=1.10 cpu_s=1.10 exit=0 
+cpus=1 run=1 wall_s=0.83 cpu_s=0.82 exit=0 
+cpus=1 run=2 wall_s=1.43 cpu_s=1.43 exit=0 
+cpus=1 run=3 wall_s=1.00 cpu_s=0.99 exit=0 
+cpus=0.5 run=1 wall_s=1.69 cpu_s=0.88 exit=0 
+cpus=0.5 run=2 wall_s=2.07 cpu_s=1.04 exit=0 
+cpus=0.5 run=3 wall_s=1.57 cpu_s=0.80 exit=0 
+cpus=0.2 run=1 wall_s=5.92 cpu_s=1.20 exit=0 
+cpus=0.2 run=2 wall_s=4.75 cpu_s=0.95 exit=0 
+cpus=0.2 run=3 wall_s=4.26 cpu_s=0.86 exit=0 

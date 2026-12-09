@@ -1,0 +1,15 @@
+# 맥에서 커널 확인 (Remote Control, 2026-12-09 19:57 KST). 호스트 이름 줄은 뺌.
+$ uname -a
+Darwin 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:41:28 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T6020 arm64
+$ sw_vers
+macOS 26.7.3 (25G342)
+$ docker version --format '{{.Server.Os}}/{{.Server.Arch}} {{.Server.KernelVersion}}'
+linux/arm64 6.10.14-linuxkit
+$ docker run --rm alpine uname -a
+Linux <컨테이너 ID> 6.10.14-linuxkit #1 SMP Sat May 17 08:28:57 UTC 2025 aarch64 Linux
+$ docker run --rm alpine cat /etc/os-release | head -3
+NAME="Alpine Linux"
+ID=alpine
+VERSION_ID=3.25.0
+$ docker info --format '{{.OperatingSystem}} | {{.KernelVersion}} | CPUs {{.NCPU}} | Mem {{.MemTotal}}'
+Docker Desktop | 6.10.14-linuxkit | CPUs 12 | Mem 8217751552

@@ -1,0 +1,35 @@
+# 준비 상태 검사(readiness probe): 파드 3개 + 서비스. 앱 코드는 ConfigMap으로 넣는다.
+# kubectl create configmap readyapp --from-file=python/readyapp.py 를 먼저 한다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+      - name: app
+        image: python:3.13-slim
+        command: ["python", "-u", "/code/readyapp.py"]
+        ports: [{ containerPort: 8000 }]
+        readinessProbe:
+          httpGet: { path: /ready, port: 8000 }
+          periodSeconds: 2
+          failureThreshold: 1
+        volumeMounts: [{ name: code, mountPath: /code }]
+      volumes:
+      - name: code
+        configMap: { name: readyapp }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector: { app: web }
+  ports: [{ port: 80, targetPort: 8000 }]

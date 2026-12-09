@@ -1,0 +1,10 @@
+# 레이어 캐시 적용 물음: 앱이 읽지 않는 파일(README.md)만 바꿨을 때
+# 이 클라우드 환경은 빌드 중 PyPI에 닿지 못해, 패키지 설치 대신 8초 걸리는 단계로 흉내 낸다.
+ARG BASE=python:3.13-slim
+FROM ${BASE}
+WORKDIR /app
+COPY requirements.txt /app/
+RUN echo "설치 흉내: requirements.txt를 읽고 8초 기다림" && cat requirements.txt && sleep 8
+COPY . /app
+RUN python -m compileall /app
+CMD ["python", "app.py"]

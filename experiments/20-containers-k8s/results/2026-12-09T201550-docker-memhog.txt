@@ -1,0 +1,27 @@
+# docker run --memory 64m --memory-swap 64m --restart always (쿠버네티스 kind가 이 클라우드에서 뜨지 않아 같은 커널 기능을 Docker로 잼)
+t=3s status=running oom=false exit=0 restarts=0
+t=6s status=running oom=false exit=0 restarts=0
+t=9s status=running oom=false exit=0 restarts=1
+t=12s status=running oom=false exit=0 restarts=1
+t=20s status=running oom=false exit=0 restarts=3
+t=30s status=running oom=false exit=0 restarts=4
+t=45s status=running oom=false exit=0 restarts=6
+--- 로그(마지막 12줄)
+30 MiB 잡음
+40 MiB 잡음
+50 MiB 잡음
+60 MiB 잡음
+10 MiB 잡음
+20 MiB 잡음
+30 MiB 잡음
+40 MiB 잡음
+50 MiB 잡음
+60 MiB 잡음
+10 MiB 잡음
+20 MiB 잡음
+--- 다시 띄우지 않고 한 번만(--restart no), 끝난 뒤 상태
+50 MiB 잡음
+60 MiB 잡음
+status=exited oom=true exit=137
+--- 커널 로그(dmesg)
+[ 1638.744083] Memory cgroup out of memory: Killed process 15012 (python) total-vm:84520kB, anon-rss:64860kB, file-rss:5088kB, shmem-rss:0kB, UID:0 pgtables:192kB oom_score_adj:0
