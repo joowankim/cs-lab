@@ -144,6 +144,13 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
     </ul>
     <p class="note">화면은 설명용 모형(<code>model.js</code>)으로 움직인다. 장면 1의 PID·PPID·STAT은 묶음 ①의 <code>ps</code> 출력과 같고, 장면 3의 결과는 <code>sched_sim.py</code> 원자료와 같다. 장면 4는 실험에서 돌리지 않은 모형이다. 실측값은 "실험에서 잰 값" 칸에만 있고, 모두 <a href="https://github.com/joowankim/cs-lab/blob/main/experiments/08-process-cpu/README.md">실험 README</a>의 결과에서 옮겼다. 화면을 만든 방법과 점검 결과는 <a href="https://github.com/joowankim/cs-lab/blob/main/docs/08-process-cpu/README.md">화면 README</a>에 적었다.</p>
   </section>
+  <section aria-labelledby="exp20">
+    <h2 id="exp20">20 컨테이너와 K8s 실패 재현</h2>
+    <ul class="screens">
+      <li><a href="20-containers-k8s/index.html"><b>컨테이너 관계도</b><span class="desc">장면 넷(docker stop과 PID 1, 레이어 캐시, 메모리·CPU 제한, 검사와 종료)을 작은 표로 한 단계씩 따라간다. 시그널이 PID 1에서 버려지거나 전해지는 길, 캐시가 깨지는 줄과 그 아래 줄, OOM 킬러와 주기마다의 스로틀링, 엔드포인트에서 빠지는 파드와 재시작하는 컨테이너를 보이고, 코드와 모든 단계를 한눈에 보는 띠를 둔다.</span></a></li>
+    </ul>
+    <p class="note">화면은 설명용 모형(<code>model.js</code>)으로 움직인다. 단계는 이벤트의 순서이고 시간 길이가 아니다. 장면 1의 종료 코드·로그와 장면 2의 줄마다 캐시 여부는 원자료와 같다. 실측값은 "실험에서 잰 값" 칸에만 있고, 모두 <a href="https://github.com/joowankim/cs-lab/blob/main/experiments/20-containers-k8s/README.md">실험 README</a>의 결과에서 옮겼다. 화면을 만든 방법과 점검 결과는 <a href="https://github.com/joowankim/cs-lab/blob/main/docs/20-containers-k8s/README.md">화면 README</a>에 적었다.</p>
+  </section>
 </main>
 </body>
 </html>

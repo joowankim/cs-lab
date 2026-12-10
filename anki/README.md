@@ -16,3 +16,4 @@
 | 06 MySQL 조인과 SQL | [복습 카드](06-mysql-joins.md) | [실험 README](../experiments/06-mysql-joins/README.md) |
 | 07 스키마 설계와 정규화 | [복습 카드](07-schema-normalization.md) | [실험 README](../experiments/07-schema-normalization/README.md) |
 | 08 프로세스와 CPU | [복습 카드](08-process-cpu.md) | [실험 README](../experiments/08-process-cpu/README.md) |
+| 20 컨테이너와 K8s 실패 재현 | [복습 카드](20-containers-k8s.md) | [실험 README](../experiments/20-containers-k8s/README.md) |

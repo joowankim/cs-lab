@@ -2,7 +2,7 @@
 
 컨테이너가 끝날 때 시그널이 어디로 가는지, 이미지 레이어 캐시가 언제 깨지는지를 직접 재고, 쿠버네티스에서 자주 보는 실패(메모리 초과 종료, CPU 제한, 준비 상태 검사, 시그널 무시)를 작은 클러스터에서 재현한다.
 
-**상태: 묶음 ①② 끝남(2026-12-09).** 7개 항목(시그널, 레이어 캐시, 맥 커널, 메모리 제한, CPU 제한, 준비·활성 상태 검사, 종료 유예 시간)을 모두 쟀다.
+**상태: 묶음 ①② 끝남(2026-12-09).** 7개 항목(시그널, 레이어 캐시, 맥 커널, 메모리 제한, CPU 제한, 준비·활성 상태 검사, 종료 유예 시간)을 모두 쟀다. 복습 화면은 [컨테이너 관계도](https://joowankim.github.io/cs-lab/20-containers-k8s/), 복습 카드는 [anki/20-containers-k8s.md](../../anki/20-containers-k8s.md).
 
 ## 다룰 범위
 
@@ -38,22 +38,26 @@
 
 ## 측정 결과
 
-### docker stop과 PID 1 (처리 중인 요청 없음 / 3초 요청 하나)
+### docker stop과 PID 1
+
+처리 중인 요청 없음 / 3초 요청 하나일 때. 걸린 시간은 워밍업을 뺀 본 측정 3번의 최솟값~최댓값이다(2026-12-10에 원자료로 다시 세어 고침).
 
 | 변형 | PID 1 | 걸린 시간 | 종료 코드 | "shutting down" | 3초 요청 | 원자료 |
 |---|---|---|---|---|---|---|
 | shell `CMD python app.py` | `/bin/sh -c` | 10.19~10.21초 | 137 | 없음 | 200(3초 뒤) | 193132-python-stop |
-| exec `CMD ["python","app.py"]` | python | 0.55~0.60초 / 2.64~2.69초 | 0 | 있음 | 200 | 193132-python-stop |
+| exec `CMD ["python","app.py"]` | python | 0.55~0.59초 / 2.64~2.69초 | 0 | 있음 | 200 | 193132-python-stop |
 | shell + `--init` | tini → sh → python | 0.17~0.25초 | 143 | 없음 | 끊김(RemoteDisconnected) | 200635-python-stop-init |
-| exec + `--init` | tini → python | 0.51~0.63초 / 2.65~2.71초 | 0 | 있음 | 200 | 201624-python-stop-exec-init |
-| `ENTRYPOINT ["./start.sh"]`, 끝 줄 `python app.py` | `/bin/sh ./start.sh` | 10.18~10.22초 | 137 | 없음 | 200 | 202222-python-stop-script |
-| 위와 같고 끝 줄 `exec python app.py` | python | 0.53~0.59초 / 2.67~2.71초 | 0 | 있음 | 200 | 203744-python-stop-script-exec |
+| exec + `--init` | tini → python | 0.54~0.63초 / 2.65~2.66초 | 0 | 있음 | 200 | 201624-python-stop-exec-init |
+| `ENTRYPOINT ["./start.sh"]`, 끝 줄 `python app.py` | `/bin/sh ./start.sh` | 10.16~10.24초 | 137 | 없음 | 200 | 202222-python-stop-script |
+| 위와 같고 끝 줄 `exec python app.py` | python | 0.54~0.59초 / 2.67~2.71초 | 0 | 있음 | 200 | 203744-python-stop-script-exec |
 | `CMD ["sh","-c","python app.py"]` | `sh -c` | 10.18~10.23초 | 137 | 없음 | 200 | 204036-python-stop-shc |
-| `CMD ["sh","-c","exec python app.py"]` | python | 0.56~0.63초 / 2.64~2.70초 | 0 | 있음 | 200 | 205047-python-stop-shc-exec |
+| `CMD ["sh","-c","exec python app.py"]` | python | 0.56~0.63초 / 2.64~2.66초 | 0 | 있음 | 200 | 205047-python-stop-shc-exec |
 
 정리: 결과를 가르는 것은 Dockerfile을 JSON 꼴로 적었는지가 아니라 **PID 1이 누구인가**다. PID 1은 처리 함수를 등록하지 않은 시그널을 커널이 전하지 않으므로 sh가 PID 1이면 SIGTERM은 무시되고, 10초 뒤 Docker가 PID 1에 SIGKILL을 보낸다(137 = 128 + 9). PID 1이 죽으면 커널이 같은 PID 네임스페이스의 나머지를 SIGKILL로 끝낸다. `--init`의 tini는 SIGTERM을 바로 아래 자식(sh)에게만 전하므로, sh가 끝나면 tini도 143(= 128 + 15)으로 끝나고 python은 강제 종료된다. 셸의 `exec`는 자식을 새로 만들지 않고 셸 프로세스를 python으로 바꾸므로 PID 1이 python이 된다.
 
-### 레이어 캐시 (`results/2026-12-08T205509-cache.txt`, `205918-cache-reqedit.txt`)
+### 레이어 캐시
+
+원자료 `results/2026-12-08T205509-cache.txt`, `205918-cache-reqedit.txt`.
 
 | Dockerfile | 처음 | 그대로 다시 | app.py 한 줄 고침 | requirements.txt 한 줄 더함 |
 |---|---|---|---|---|
@@ -64,15 +68,21 @@
 
 `Dockerfile.four`에서 README.md만 고치면 ㉢㉣만 다시 만들고 ㉠㉡은 CACHED: 처음 10.82초 → 0.76초(`results/2026-12-09T195029-cache-readme.txt`).
 
-### 맥의 Docker는 리눅스 VM 위에서 돈다 (`results/2026-12-09T195700-mac-kernel.txt`)
+### 맥의 Docker와 리눅스 VM
+
+원자료 `results/2026-12-09T195700-mac-kernel.txt`.
 
 맥 `uname -a`는 Darwin 25.6.0(arm64), 같은 맥에서 `docker run --rm alpine uname -a`는 Linux 6.10.14-linuxkit(aarch64). 컨테이너는 호스트 커널을 함께 쓰므로, 맥에서는 Docker Desktop이 띄운 리눅스 가상 머신의 커널을 쓴다.
 
-### 메모리 제한 (`results/2026-12-09T201550-docker-memhog.txt`)
+### 메모리 제한
+
+원자료 `results/2026-12-09T201550-docker-memhog.txt`.
 
 `--memory 64m`에 1초에 10MiB씩 잡으면 60MiB를 찍은 뒤 커널의 cgroup OOM 킬러가 SIGKILL로 끝낸다(종료 코드 137, `OOMKilled=true`, dmesg "Memory cgroup out of memory: Killed process … (python)"). `--restart always`면 다시 떠서 45초 동안 6번 재시작했다. 쿠버네티스에서는 같은 일이 OOMKilled와 CrashLoopBackOff(재시작 간격이 10초부터 두 배씩, 최대 5분, 문서 기준·재지 않음)로 보인다.
 
-### CPU 제한 (`results/2026-12-09T201859-docker-cpu.txt`)
+### CPU 제한
+
+원자료 `results/2026-12-09T201859-docker-cpu.txt`.
 
 | `--cpus` | 벽시계 시간 | CPU 시간 |
 |---|---|---|
@@ -83,7 +93,9 @@
 
 일의 양(CPU 시간)은 그대로이고 기다린 시간만 늘었다. CFS 대역폭 제어(CFS bandwidth control)가 주기(period) 100ms마다 할당량(quota) 20ms만 쓰게 하고, 다 쓰면 CPU가 놀고 있어도 다음 주기까지 멈춘다(스로틀링, throttling). 죽지는 않는다.
 
-### 준비 상태 검사와 활성 상태 검사 (맥 kind, `203339-k8s-readiness.txt`, `203820-k8s-liveness.txt`)
+### 준비 상태 검사와 활성 상태 검사
+
+맥 kind, 원자료 `results/2026-12-09T203339-k8s-readiness.txt`, `203820-k8s-liveness.txt`.
 
 | 파드 B에 `touch /tmp/down`(`/ready`가 503) | readiness probe | liveness probe |
 |---|---|---|
@@ -92,7 +104,9 @@
 | 재시작 | 없음(RESTARTS 0) | 같은 파드 이름으로 컨테이너만 재시작(RESTARTS 1), `/tmp/down`은 사라짐 |
 | 되돌리면 | 6초 안에 다시 엔드포인트에 들어감 | 해당 없음 |
 
-### 종료 유예 시간 (맥 kind, `results/2026-12-09T204306-k8s-termination.txt`)
+### 종료 유예 시간
+
+맥 kind, 원자료 `results/2026-12-09T204306-k8s-termination.txt`.
 
 | 앱 | `kubectl delete pod` 걸린 시간 | 로그 |
 |---|---|---|
@@ -102,7 +116,7 @@
 
 liveness로 재시작된 컨테이너의 이전 종료 상태도 exitCode 137, Killing에서 끝날 때까지 30초였다. kubelet이 SIGTERM을 보내고 `terminationGracePeriodSeconds`(기본 30초)를 기다린 뒤 SIGKILL을 보낸다. 처리 함수가 없는 PID 1은 커널이 SIGTERM을 전하지 않으므로 묶음 ①의 `docker stop`(10초)과 같은 일이 30초로 일어난다. 컨테이너 프로세스의 부모는 컨테이너 밖의 containerd-shim이고, PID 이름공간 안에서만 번호가 1로 보인다.
 
-## 시작 전·진행 중 기록 (사람의 답)
+## 사람의 답
 
 사람이 고른 답과 쓴 말은 원문 그대로 적는다. 판정은 에이전트가 측정으로 확인했다.
 
