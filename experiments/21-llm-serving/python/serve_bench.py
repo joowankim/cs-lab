@@ -65,7 +65,9 @@ async def one_request(session, args, prompt):
 
 async def wave(args, c):
     timeout = aiohttp.ClientTimeout(total=args.timeout)
-    async with aiohttp.ClientSession(timeout=timeout) as session:
+    # aiohttp의 기본 연결 상한은 100이라, 그대로 두면 동시 128 중 28개가 클라이언트에서 기다린다(12-10 21:18 발견).
+    connector = aiohttp.TCPConnector(limit=0)
+    async with aiohttp.ClientSession(timeout=timeout, connector=connector) as session:
         t0 = time.perf_counter()
         # 요청마다 앞에 번호를 붙여 프롬프트가 겹치지 않게 한다(prefix 캐시가 끼어들지 않게).
         res = await asyncio.gather(*(one_request(session, args, f"[{random.random():.6f}] {args.prompt}") for _ in range(c)))
