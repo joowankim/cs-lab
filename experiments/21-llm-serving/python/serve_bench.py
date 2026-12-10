@@ -4,6 +4,9 @@
 측정 한 번을 JSON 한 줄로 표준 출력에 쓴다. 진행 메시지는 표준 오류로 보낸다.
 
     python serve_bench.py --model Qwen/Qwen3-0.6B --concurrency 1,2,4,8,16,32,64 --runs 3 > ../results/<시각>-python-concurrency.jsonl
+
+--trace-out을 주면 요청마다 조각이 도착한 시각(물결 시작부터 초)과 그때까지 만든 토큰 수를 JSON 한 줄씩 그 파일에 덧붙인다.
+조각마다 토큰 수를 받으려고 vLLM의 continuous_usage_stats를 켠다(조각 하나에 토큰이 둘 이상 묶여 오는 일이 있어서).
 """
 import argparse
 import asyncio
@@ -22,19 +25,20 @@ def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
 
-async def one_request(session, args, prompt):
+async def one_request(session, args, prompt, w0):
     body = {
         "model": args.model,
         "messages": [{"role": "user", "content": prompt}],
         "max_tokens": args.max_tokens,
         "temperature": 0,
         "stream": True,
-        "stream_options": {"include_usage": True},
+        "stream_options": {"include_usage": True, "continuous_usage_stats": True},
         "ignore_eos": True,  # vLLM 확장: 끝 토큰이 나와도 max_tokens까지 만든다(출력 길이를 맞춤)
         "chat_template_kwargs": {"enable_thinking": False},
     }
     t0 = time.perf_counter()
     stamps = []  # 내용이 든 조각이 도착한 시각
+    points = []  # (물결 시작부터 초, 그때까지 만든 토큰 수): 조각마다
     usage = None
     async with session.post(f"{args.base_url}/v1/chat/completions", json=body) as resp:
         resp.raise_for_status()
@@ -54,13 +58,17 @@ async def one_request(session, args, prompt):
                         usage = obj["usage"]
                     for ch in obj.get("choices") or []:
                         if (ch.get("delta") or {}).get("content"):
-                            stamps.append(time.perf_counter())
+                            now = time.perf_counter()
+                            stamps.append(now)
+                            done = (obj.get("usage") or {}).get("completion_tokens")
+                            points.append([round(now - w0, 6), done if done is not None else len(stamps)])
     t1 = time.perf_counter()
     out_tokens = (usage or {}).get("completion_tokens", len(stamps))
     ttft = stamps[0] - t0 if stamps else None
     tpot = (stamps[-1] - stamps[0]) / (out_tokens - 1) if stamps and out_tokens > 1 else None
     return {"ttft_s": ttft, "tpot_s": tpot, "e2e_s": t1 - t0, "out_tokens": out_tokens,
-            "prompt_tokens": (usage or {}).get("prompt_tokens"), "chunks": len(stamps)}
+            "prompt_tokens": (usage or {}).get("prompt_tokens"), "chunks": len(stamps),
+            "sent_s": round(t0 - w0, 6), "points": points}
 
 
 async def wave(args, c):
@@ -70,7 +78,7 @@ async def wave(args, c):
     async with aiohttp.ClientSession(timeout=timeout, connector=connector) as session:
         t0 = time.perf_counter()
         # 요청마다 앞에 번호를 붙여 프롬프트가 겹치지 않게 한다(prefix 캐시가 끼어들지 않게).
-        res = await asyncio.gather(*(one_request(session, args, f"[{random.random():.6f}] {args.prompt}") for _ in range(c)))
+        res = await asyncio.gather(*(one_request(session, args, f"[{random.random():.6f}] {args.prompt}", t0) for _ in range(c)))
         wall = time.perf_counter() - t0
     return wall, res
 
@@ -92,6 +100,7 @@ async def main():
     p.add_argument("--variant", default="concurrency")
     p.add_argument("--timeout", type=float, default=600)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--trace-out", default=None, help="요청마다 조각 도착 시각과 토큰 수를 JSONL로 덧붙일 파일")
     args = p.parse_args()
     random.seed(args.seed)
     levels = [int(x) for x in args.concurrency.split(",")]
@@ -116,6 +125,11 @@ async def main():
                 "chunks_median": med([r["chunks"] for r in res]),
             }
             print(json.dumps(rec, ensure_ascii=False), flush=True)
+            if args.trace_out:
+                with open(args.trace_out, "a") as f:
+                    for i, r in enumerate(res):
+                        f.write(json.dumps({"run": run, "workers": c, "req": i, "sent_s": r["sent_s"],
+                                            "out_tokens": r["out_tokens"], "points": r["points"]}) + "\n")
             log(f"run={run} C={c} tok/s={rec['tok_s']} ttft={rec['ttft_ms_median']}ms tpot={rec['tpot_ms_median']}ms ok={ok}")
 
 
