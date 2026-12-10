@@ -1,0 +1,4 @@
+run=0 C=128 tok/s=1607.92 ttft=970.39ms tpot=72.083ms ok=True
+run=1 C=128 tok/s=1633.13 ttft=795.76ms tpot=72.251ms ok=True
+run=2 C=128 tok/s=1625.66 ttft=795.14ms tpot=72.646ms ok=True
+run=3 C=128 tok/s=1631.05 ttft=789.89ms tpot=72.433ms ok=True
