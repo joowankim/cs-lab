@@ -1,0 +1,6 @@
+run=0 C=1 tok/s=92.23 ttft=235.09ms tpot=9.055ms ok=True
+run=0 C=64 tok/s=1454.13 ttft=504.57ms tpot=40.351ms ok=True
+run=0 C=128 tok/s=1638.2 ttft=751.66ms tpot=72.355ms ok=True
+run=1 C=1 tok/s=107.04 ttft=38.5ms tpot=9.112ms ok=True
+run=1 C=64 tok/s=1389.85 ttft=721.97ms tpot=40.467ms ok=True
+run=1 C=128 tok/s=1529.3 ttft=1457.31ms tpot=72.767ms ok=True
