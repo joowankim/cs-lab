@@ -1,0 +1,18 @@
+time: 2026-12-11T20:23:06+0900
+commit: 37beed4 dirty=1
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+chip: Apple M2 Pro gpu_cores: 19
+mem_bytes: 34359738368
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=36241507)	80%; AC attached; not charging present: true
+Python 3.12.10
+vllm 0.34.0
+vllm_metal 0.34.0
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    14978.
+Pages active:                                 853109.
+Pages inactive:                               831840.
+Pages speculative:                             20523.
+System-wide memory free percentage: 84%
