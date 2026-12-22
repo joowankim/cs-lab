@@ -9,9 +9,17 @@ import sys
 from aiohttp import web
 
 active = set()
+made = 0  # 만든 토큰 수의 합, /metrics로 보인다
+
+
+async def metrics(request):
+    return web.Response(
+        text=f'vllm:num_requests_running{{m="x"}} {len(active)}\nvllm:generation_tokens_total{{m="x"}} {made}\n'
+    )
 
 
 async def chat(request):
+    global made
     body = await request.json()
     n = body.get("max_tokens", 16)
     resp = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
@@ -23,11 +31,13 @@ async def chat(request):
         cont = (body.get("stream_options") or {}).get("continuous_usage_stats")
         i = 0
         while i < n:
+            last = i
             await asyncio.sleep(max(0.006, len(active) * 0.0002))
             i += 1
             if i % 10 == 0 and i < n:  # 가끔 토큰 둘을 한 조각에 묶어 보낸다(실제 서버에서 본 일)
                 await asyncio.sleep(max(0.006, len(active) * 0.0002))
                 i += 1
+            made += i - last
             chunk = {"choices": [{"delta": {"content": "가"}, "index": 0}]}
             if cont:
                 chunk["usage"] = {"prompt_tokens": 20, "completion_tokens": i}
@@ -40,5 +50,6 @@ async def chat(request):
 
 
 app = web.Application()
+app.router.add_get("/metrics", metrics)
 app.router.add_post("/v1/chat/completions", chat)
 web.run_app(app, port=int(sys.argv[1]) if len(sys.argv) > 1 else 8765, print=None)
