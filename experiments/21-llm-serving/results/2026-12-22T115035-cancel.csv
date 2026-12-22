@@ -1,0 +1,16 @@
+path,run,received_tokens,generated_tokens,seconds_after_cut
+direct,1,100,100,0.07
+pass,1,100,100,0.07
+queue,1,100,1000,9.48
+direct,2,100,100,0.07
+pass,2,100,100,0.07
+queue,2,100,1000,9.39
+direct,3,100,100,0.07
+pass,3,100,100,0.07
+queue,3,100,1000,9.40
+direct,4,100,100,0.07
+pass,4,100,100,0.07
+queue,4,100,1000,9.40
+direct,5,100,100,0.07
+pass,5,100,100,0.07
+queue,5,100,1000,9.41
